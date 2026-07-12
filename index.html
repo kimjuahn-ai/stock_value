@@ -1,12 +1,212 @@
 <!doctype html>
 <html lang="ko">
-<head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Stock Valuation Deck</title><link rel="stylesheet" href="./css/reset.css"><link rel="stylesheet" href="./css/theme.css"><link rel="stylesheet" href="./css/slides.css"></head>
-<body>
-  <main class="presentation-shell"><header class="deck-toolbar"><div class="deck-brand"><span class="brand-mark">V</span><span>VALUATION LAB</span></div><div class="toolbar-center"><span>STOCK VALUATION</span><i></i></div><button class="icon-button" id="fullscreen" aria-label="전체 화면"><span class="fullscreen-icon"></span></button></header><section class="stage" id="stage"><article class="slide" id="slide"></article></section><nav class="deck-nav"><button class="nav-button" id="prev" aria-label="이전">←</button><div class="progress-wrap"><div class="progress-meta"><span id="current">01</span><span id="total">10</span></div><div class="progress-track"><span id="progress"></span></div></div><button class="nav-button" id="next" aria-label="다음">→</button><button class="overview-button" id="overview" aria-label="전체 슬라이드"><span></span><span></span><span></span><span></span></button></nav></main>
-  <script type="module">
-    import { slides } from './js/slides-data.js'; import { renderSlide } from './js/render.js'; import { clampSlide, getNavigationTarget } from './js/navigation.js';
-    let current=0; const slide=document.querySelector('#slide'); const stage=document.querySelector('#stage');
-    function render(){ const item=slides[current]; slide.className=`slide slide-${item.type}`; slide.innerHTML=renderSlide(item,slides); document.querySelector('#current').textContent=String(current+1).padStart(2,'0'); document.querySelector('#total').textContent=String(slides.length).padStart(2,'0'); document.querySelector('#progress').style.width=`${(current+1)/slides.length*100}%`; document.querySelector('#prev').disabled=current===0; document.querySelector('#next').disabled=current===slides.length-1; }
-    function go(index){current=clampSlide(index,slides.length);render()} document.querySelector('#prev').onclick=()=>go(current-1);document.querySelector('#next').onclick=()=>go(current+1);document.querySelector('#overview').onclick=()=>go(1);document.querySelector('#fullscreen').onclick=()=>stage.requestFullscreen?.();stage.onclick=e=>{const t=e.target.closest('[data-go-slide]');if(t)go(Number(t.dataset.goSlide))};addEventListener('keydown',e=>{const t=getNavigationTarget(e.key,current,slides.length);if(t!==null){e.preventDefault();go(t)}if(e.key.toLowerCase()==='f')stage.requestFullscreen?.()});render();
-  </script>
-</body></html>
+  <head>
+    <meta charset="UTF-8" />
+    <meta
+      name="viewport"
+      content="width=device-width, initial-scale=1"
+    />
+
+    <title>Stock Valuation Deck</title>
+
+    <link rel="stylesheet" href="./css/reset.css" />
+    <link rel="stylesheet" href="./css/theme.css" />
+    <link rel="stylesheet" href="./css/slides.css" />
+  </head>
+
+  <body>
+    <main class="presentation-shell">
+      <!-- 상단 도구 모음 -->
+      <header class="deck-toolbar">
+        <div class="deck-brand">
+          <span class="brand-mark">V</span>
+          <span>벨류에이션 피피티</span>
+        </div>
+
+        <div class="toolbar-center">
+          <span>주식 벨류에이션</span>      
+            <i aria-hidden="true"></i>
+        </div>
+
+        <button
+          class="icon-button"
+          id="fullscreen"
+          type="button"
+          aria-label="전체 화면"
+        >
+          <span class="fullscreen-icon" aria-hidden="true"></span>
+        </button>
+      </header>
+
+      <!-- 슬라이드 영역 -->
+      <section class="stage" id="stage">
+        <article class="slide" id="slide"></article>
+      </section>
+
+      <!-- 하단 내비게이션 -->
+      <nav class="deck-nav" aria-label="슬라이드 탐색">
+        <button
+          class="nav-button"
+          id="prev"
+          type="button"
+          aria-label="이전 슬라이드"
+        >
+          ←
+        </button>
+
+        <div class="progress-wrap">
+          <div class="progress-meta">
+            <span id="current">01</span>
+            <span id="total">10</span>
+          </div>
+
+          <div class="progress-track">
+            <span id="progress"></span>
+          </div>
+        </div>
+
+        <button
+          class="nav-button"
+          id="next"
+          type="button"
+          aria-label="다음 슬라이드"
+        >
+          →
+        </button>
+
+        <button
+          class="overview-button"
+          id="overview"
+          type="button"
+          aria-label="전체 슬라이드 보기"
+        >
+          <span></span>
+          <span></span>
+          <span></span>
+          <span></span>
+        </button>
+      </nav>
+    </main>
+
+    <script type="module">
+      import { slides } from "./js/slides-data.js";
+      import { renderSlide } from "./js/render.js";
+      import {
+        clampSlide,
+        getNavigationTarget,
+      } from "./js/navigation.js";
+
+      const slideElement = document.querySelector("#slide");
+      const stageElement = document.querySelector("#stage");
+
+      const currentElement = document.querySelector("#current");
+      const totalElement = document.querySelector("#total");
+      const progressElement = document.querySelector("#progress");
+
+      const previousButton = document.querySelector("#prev");
+      const nextButton = document.querySelector("#next");
+      const overviewButton = document.querySelector("#overview");
+      const fullscreenButton = document.querySelector("#fullscreen");
+
+      let currentSlideIndex = 0;
+
+      /**
+       * 현재 슬라이드와 진행 상태를 화면에 표시합니다.
+       */
+      function render() {
+        const currentSlide = slides[currentSlideIndex];
+        const currentSlideNumber = currentSlideIndex + 1;
+        const progressPercentage =
+          (currentSlideNumber / slides.length) * 100;
+
+        slideElement.className = `slide slide-${currentSlide.type}`;
+        slideElement.innerHTML = renderSlide(currentSlide, slides);
+
+        currentElement.textContent = formatSlideNumber(currentSlideNumber);
+        totalElement.textContent = formatSlideNumber(slides.length);
+        progressElement.style.width = `${progressPercentage}%`;
+
+        previousButton.disabled = currentSlideIndex === 0;
+        nextButton.disabled = currentSlideIndex === slides.length - 1;
+      }
+
+      /**
+       * 지정된 인덱스의 슬라이드로 이동합니다.
+       *
+       * @param {number} targetIndex
+       */
+      function goToSlide(targetIndex) {
+        currentSlideIndex = clampSlide(targetIndex, slides.length);
+        render();
+      }
+
+      /**
+       * 숫자를 두 자리 슬라이드 번호로 변환합니다.
+       *
+       * @param {number} number
+       * @returns {string}
+       */
+      function formatSlideNumber(number) {
+        return String(number).padStart(2, "0");
+      }
+
+      /**
+       * 슬라이드 영역을 전체 화면으로 표시합니다.
+       */
+      function enterFullscreen() {
+        stageElement.requestFullscreen?.();
+      }
+
+      previousButton.addEventListener("click", () => {
+        goToSlide(currentSlideIndex - 1);
+      });
+
+      nextButton.addEventListener("click", () => {
+        goToSlide(currentSlideIndex + 1);
+      });
+
+      overviewButton.addEventListener("click", () => {
+        goToSlide(1);
+      });
+
+      fullscreenButton.addEventListener("click", enterFullscreen);
+
+      stageElement.addEventListener("click", (event) => {
+        const navigationTarget = event.target.closest("[data-go-slide]");
+
+        if (!navigationTarget) {
+          return;
+        }
+
+        const targetSlideIndex = Number(
+          navigationTarget.dataset.goSlide,
+        );
+
+        if (Number.isNaN(targetSlideIndex)) {
+          return;
+        }
+
+        goToSlide(targetSlideIndex);
+      });
+
+      window.addEventListener("keydown", (event) => {
+        const targetSlideIndex = getNavigationTarget(
+          event.key,
+          currentSlideIndex,
+          slides.length,
+        );
+
+        if (targetSlideIndex !== null) {
+          event.preventDefault();
+          goToSlide(targetSlideIndex);
+        }
+
+        if (event.key.toLowerCase() === "f") {
+          enterFullscreen();
+        }
+      });
+
+      render();
+    </script>
+  </body>
+</html>
